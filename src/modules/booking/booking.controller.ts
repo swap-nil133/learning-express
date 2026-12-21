@@ -6,35 +6,6 @@ const bookEventTicket = async(req : Request, res : Response, next : NextFunction
     try {
         const {tickets_booked} = req.body;
         const result = await bookingService.bookEventTikcetIntoDB(req);
-        if(result.event?.rowCount===0){
-            return sendResponse(res,{
-                statusCode : 404,
-                success : false,
-                message : "event not found",
-            });
-        };
-        if(result.event?.rows[0].organizer_id === req.user?.id){
-            return sendResponse(res,{
-                statusCode : 403,
-                success : false,
-                message : "organizers cannot book their own events",
-            });
-        };
-        if(result.event?.rows[0].date < Date.now()){
-            return sendResponse(res,{
-                statusCode : 400,
-                success : false,
-                message : "event date has already past",
-            });
-        };
-        if(result.event?.rows[0].available_seats < tickets_booked){
-            return sendResponse(res,{
-                statusCode : 400,
-                success : false,
-                message : "Sold Out / Insufficient seats",
-            });
-        };
-
         return sendResponse(res,{
                 statusCode : 201,
                 success : true,
@@ -50,7 +21,7 @@ const bookEventTicket = async(req : Request, res : Response, next : NextFunction
 const getUserBooking = async(req : Request, res : Response, next : NextFunction)=>{
     const result = await bookingService.getUserBookingFromDB(req.user?.id);
     return sendResponse(res,{
-                statusCode : 201,
+                statusCode : 200,
                 success : true,
                 message : "Bookings retrieved successfully",
                 data : result,

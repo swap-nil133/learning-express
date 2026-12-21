@@ -1,2 +1,12 @@
 Method : PATCH | URL : /api/v1/bookings/2/cancel | Time : 1797885551737
 Method : GET | URL : /api/v1/events | Time : 1797885558217
+Method : GET | URL : /api/v1/events | Time : 1797885904943
+Method : GET | URL : /favicon.ico | Time : 1797885905429
+Method : GET | URL : /api/v1/events/1 | Time : 1797885910789
+Method : GET | URL : /api/v1/events/2 | Time : 1797885915253
+Method : GET | URL : /api/v1/bookings | Time : 1797885933596
+Method : POST | URL : /api/v1/bookings | Time : 1797888078815
+Method : POST | URL : /api/v1/bookings | Time : 1797888092026
+Method : POST | URL : /api/v1/bookings | Time : 1797888098055
+Method : POST | URL : /api/v1/bookings | Time : 1797888136830
+Method : POST | URL : /api/v1/bookings | Time : 1797888142766

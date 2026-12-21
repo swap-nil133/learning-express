@@ -4,9 +4,10 @@ import { errorMiddleware } from "./middleware/error.middleware";
 import { eventRoute } from "./modules/event/event.route";
 import { bookingRoute } from "./modules/booking/booking.route";
 import { logger } from "./middleware/logger";
+import cookieParser from "cookie-parser";
 
 export const app : Application = express();
-// corsOptions, cookieParser
+app.use(cookieParser());
 
 app.use(express.json());
 app.use(express.text());

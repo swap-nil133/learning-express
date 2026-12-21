@@ -31,7 +31,8 @@ export const auth =(...roles : any)=>{
             });
         }
 
-        const decode = jwt.verify(token,config.jwt_access_secret) as JwtPayload;
+        try {
+            const decode = jwt.verify(token,config.jwt_access_secret) as JwtPayload;
 
         const user = await pool.query(`
             SELECT * FROM users WHERE id=$1
@@ -41,7 +42,7 @@ export const auth =(...roles : any)=>{
             return sendResponse(res,{
                 statusCode : 401,
                 success : false,
-                message : "user not found",
+                message : "Missing, expired, or invalid JWT token.",
             });
         }
 
@@ -55,5 +56,8 @@ export const auth =(...roles : any)=>{
 
         req.user = decode;
         next();
+        } catch (error) {
+            next(error)
+        }
     };
 };

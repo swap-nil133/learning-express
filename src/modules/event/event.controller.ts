@@ -114,7 +114,7 @@ const getSingleEvent = async(req : Request, res : Response, next : NextFunction)
     try {
         const {id} = req.params;
         const event_id = Number(id);
-        if(!Number.isInteger(event_id) || event_id <0){
+        if(!Number.isInteger(event_id) || event_id <=0){
             return sendResponse(res,{
                 statusCode : 400,
                 success : false,
@@ -147,7 +147,7 @@ const getSingleEvent = async(req : Request, res : Response, next : NextFunction)
         sendResponse(res,{
             statusCode : 200,
             success : true,
-            message : "Events retrieved successfully",
+            message : "Event retrieved successfully",
             data : data,
         });
     } catch (error) {
