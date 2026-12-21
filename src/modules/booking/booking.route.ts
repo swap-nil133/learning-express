@@ -6,7 +6,7 @@ import { USER_ROLE } from "../../types";
 const router = Router();
 
 router.post('/', auth(USER_ROLE.attendee, USER_ROLE.organizer), bookingController.bookEventTicket);
-router.get('/', bookingController.getUserBooking);
-router.patch('/:id/cancel', bookingController.cancelBooking);
+router.get('/', auth(USER_ROLE.attendee, USER_ROLE.organizer), bookingController.getUserBooking);
+router.patch('/:id/cancel',auth(USER_ROLE.attendee, USER_ROLE.organizer) , bookingController.cancelBooking);
 
 export const bookingRoute = router;
