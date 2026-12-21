@@ -2,9 +2,18 @@ import type { NextFunction, Request, Response } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { config } from "../config/env";
 import { pool } from "../config/db";
+import { sendResponse } from "../utils/sendResponse";
+import { USER_ROLE } from "../types";
 
 export const auth =(...roles : any)=>{
     return async(req : Request, res : Response, next : NextFunction)=>{
+        if(!req.headers.authorization){
+            return sendResponse(res,{
+                statusCode : 401,
+                success : false,
+                message : "missing/invalid token",
+            });
+        }
         let token : string = "";
         const headers_part = (req.headers.authorization as string).trim().split(/\s+/);
         if(headers_part.length === 1){
@@ -15,9 +24,10 @@ export const auth =(...roles : any)=>{
         }
 
         if(!token){
-            return res.status(401).json({
+            return sendResponse(res,{
+                statusCode : 401,
                 success : false,
-                message : "Token missing!!!",
+                message : "missing/invalid token",
             });
         }
 
@@ -28,16 +38,18 @@ export const auth =(...roles : any)=>{
         `,[decode.id]);
 
         if(user.rowCount === 0){
-            return res.status(404).json({
+            return sendResponse(res,{
+                statusCode : 401,
                 success : false,
-                message : "User Not Found!!!",
+                message : "user not found",
             });
         }
 
         if(roles.length>0 && !roles.includes(user.rows[0].role)){
-            return res.status(403).json({
+            return sendResponse(res,{
+                statusCode : 403,
                 success : false,
-                message : "Unauthorized Access!!!",
+                message : roles.includes(USER_ROLE.organizer)? "caller is not an organizer" : "Unauthorized Access!!!"
             });
         }
 
