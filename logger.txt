@@ -1,0 +1,2 @@
+Method : PATCH | URL : /api/v1/bookings/2/cancel | Time : 1797885551737
+Method : GET | URL : /api/v1/events | Time : 1797885558217
