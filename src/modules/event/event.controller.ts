@@ -157,6 +157,25 @@ const getSingleEvent = async(req : Request, res : Response, next : NextFunction)
 
 const updateEvent = async(req : Request, res : Response, next : NextFunction)=>{
     try {
+        if(Object.keys(req.body).length===0){
+            return sendResponse(res,{
+            statusCode : 400,
+            success : false,
+            message : "validation failure",
+            "errors": [{  
+                "message": "empty body" 
+            }]
+            });
+        };
+
+        const result = await eventService.updateEventIntoDB(req.body, Number(req.params.id), req.user?.id);
+
+        return sendResponse(res,{
+            statusCode : 200,
+            success : true,
+            message : "Event updated successfully",
+            data : result.rows[0],
+        });
         
     } catch (error) {
         next(error);

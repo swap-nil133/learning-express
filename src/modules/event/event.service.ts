@@ -33,8 +33,48 @@ const getSingleEventFromDB =async(id : Number)=>{
     return {event : result, organizer};
 };
 
-const updateEventIntoDB =async(payLoad : any)=>{
+const updateEventIntoDB =async(payLoad : any, event_id : number, user_id : number)=>{
+    const event = await pool.query(`
+        SELECT organizer_id,available_seats FROM events WHERE id=$1    
+    `,[event_id]);
+    if(event.rowCount===0){
+        throw new AppError(404, "event not found");
+    }
+    if(event.rows[0].organizer_id != user_id){
+        throw new AppError(403, "not the owner");
+    }
 
+    const {title,description,category,date,location,total_seats,price}= payLoad;
+    let available_seats = event.rows[0].available_seats;
+    if(total_seats!=null && total_seats>0){
+        const booking = await pool.query(`
+            SELECT tickets_booked FROM bookings WHERE event_id=$1 AND status=$2
+        `,[event_id,'confirmed']);
+        let sold = 0;
+        for(let i=0;i<Number(booking.rowCount);i++){
+            sold+=booking.rows[i].tickets_booked;
+        };
+        if(total_seats<sold){
+            throw new AppError(400,"total_seats below tickets sold");
+        }
+        available_seats = total_seats-sold;
+    };
+
+    const result = await pool.query(`
+        UPDATE events SET
+        title= COALESCE($1, title),
+        description= COALESCE($2, description), 
+        category= COALESCE($3, category), 
+        date= COALESCE($4, date), 
+        location= COALESCE($5, location), 
+        total_seats= COALESCE($6, total_seats), 
+        available_seats= COALESCE($7, available_seats),
+        price= COALESCE($8, price),
+        updated_at = NOW() 
+        WHERE id=$9 RETURNING *
+    `,[title??null,description??null,category??null,date??null,location??null,total_seats??null,available_seats,price??null,event_id]);
+    return result;
+    
 };
 
 const deleteEventFromDB =async(event_id : number, user_id : number)=>{
