@@ -38,14 +38,14 @@ const createEvent = async(req : Request, res : Response, next : NextFunction)=>{
                 }],
             });
         };
-        if(date==null || date==undefined){
+        if(date==null || date==undefined || date < Date.now()){
             return sendResponse(res,{
             statusCode : 400,
             success : false,
             message : "Validation failure",
             errors : [{ 
                     "field": "date", 
-                    "message": "date is required" 
+                    "message": "valid date is required" 
                 }],
             });
         };

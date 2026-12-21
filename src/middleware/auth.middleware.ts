@@ -4,6 +4,7 @@ import { config } from "../config/env";
 import { pool } from "../config/db";
 import { sendResponse } from "../utils/sendResponse";
 import { USER_ROLE } from "../types";
+import { AppError } from "../utils/appError";
 
 export const auth =(...roles : any)=>{
     return async(req : Request, res : Response, next : NextFunction)=>{
@@ -57,7 +58,8 @@ export const auth =(...roles : any)=>{
         req.user = decode;
         next();
         } catch (error) {
-            next(error)
+            // next(error)
+            throw new AppError(401,"expired or invalid JWT token")
         }
     };
 };
