@@ -64,3 +64,4 @@ Method : DELETE | URL : /api/v1/events/1 | Time : 1797890526686
 Method : DELETE | URL : /api/v1/events/1 | Time : 1797890532476
 Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1797890535684
 Method : DELETE | URL : /api/v1/events/1 | Time : 1797890544225
+Method : DELETE | URL : /api/v1/events/1 | Time : 1797891507873
