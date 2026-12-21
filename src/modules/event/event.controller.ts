@@ -103,7 +103,7 @@ const getAllEvent = async(req : Request, res : Response, next : NextFunction)=>{
             statusCode : 200,
             success : true,
             message : "Events retrieved successfully",
-            data : result.rows[0],
+            data : result.rows,
         });
     } catch (error) {
         next(error);
@@ -113,8 +113,43 @@ const getAllEvent = async(req : Request, res : Response, next : NextFunction)=>{
 const getSingleEvent = async(req : Request, res : Response, next : NextFunction)=>{
     try {
         const {id} = req.params;
-        const result = await eventService.getSingleEventFromDB(id);
-        
+        const event_id = Number(id);
+        if(!Number.isInteger(event_id) || event_id <0){
+            return sendResponse(res,{
+                statusCode : 400,
+                success : false,
+                message : "invalid id",
+            });
+        };
+        const result = await eventService.getSingleEventFromDB(event_id);
+        if(result.event.rowCount===0){
+            return sendResponse(res,{
+                statusCode : 404,
+                success : false,
+                message : "event not found",
+            });
+        }
+        const data = {
+            "id": result.event.rows[0].id,
+            "title": result.event.rows[0].title,
+            "description": result.event.rows[0].description,
+            "category": result.event.rows[0].category,
+            "date": result.event.rows[0].date,
+            "location": result.event.rows[0].location,
+            "total_seats": result.event.rows[0].total_seats,
+            "available_seats": result.event.rows[0].available_seats,
+            "price": result.event.rows[0].price,
+            "organizer_id": result.event.rows[0].organizer_id,
+            "organizer" : result.organizer.rows[0],
+            "created_at": result.event.rows[0].created_at,
+            "updated_at": result.event.rows[0].updated_at
+        }
+        sendResponse(res,{
+            statusCode : 200,
+            success : true,
+            message : "Events retrieved successfully",
+            data : data,
+        });
     } catch (error) {
         next(error);
     }
@@ -130,6 +165,8 @@ const updateEvent = async(req : Request, res : Response, next : NextFunction)=>{
 
 const deleteEvent = async(req : Request, res : Response, next : NextFunction)=>{
     try {
+        const {id} = req.params;
+        const event_id = Number(id);
         
     } catch (error) {
         next(error);
