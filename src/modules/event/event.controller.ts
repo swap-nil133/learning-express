@@ -140,7 +140,7 @@ const getSingleEvent = async(req : Request, res : Response, next : NextFunction)
             "available_seats": result.event.rows[0].available_seats,
             "price": result.event.rows[0].price,
             "organizer_id": result.event.rows[0].organizer_id,
-            "organizer" : result.organizer.rows[0],
+            "organizer" : result.organizer?.rows[0],
             "created_at": result.event.rows[0].created_at,
             "updated_at": result.event.rows[0].updated_at
         }
@@ -167,7 +167,13 @@ const deleteEvent = async(req : Request, res : Response, next : NextFunction)=>{
     try {
         const {id} = req.params;
         const event_id = Number(id);
-        
+        const result = await eventService.deleteEventFromDB(event_id, req.user?.id);
+        sendResponse(res,{
+            statusCode : 200,
+            success : true,
+            message : "Event deleted successfully",
+            data : null,
+        });
     } catch (error) {
         next(error);
     }

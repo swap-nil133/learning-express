@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import { AppError } from "../../utils/appError";
 
 const createEventIntoDB =async(payLoad : any)=>{
     const {title,description,category,date,location,total_seats,price} = payLoad.body;
@@ -36,11 +37,32 @@ const updateEventIntoDB =async(payLoad : any)=>{
 
 };
 
-const deleteEventFromDB =async(id : Number)=>{
-    const result = await pool.query(`
-           DELETE FROM events WHERE id=$1
-        `,[id]);
-    return result;
+const deleteEventFromDB =async(event_id : number, user_id : number)=>{
+    const event = await pool.query(`
+        SELECT organizer_id FROM events WHERE id=$1    
+    `,[event_id]);
+    if(event.rowCount===0){
+        throw new AppError(404, "event not found");
+    }
+    if(event.rows[0].organizer_id != user_id){
+        throw new AppError(403, "not the owner");
+    }
+
+    const booking = await pool.query(`
+        SELECT id FROM bookings WHERE event_id=$1 AND status=$2
+    `,[event_id,'confirmed']);
+    if(booking.rowCount!=0){
+        throw new AppError(400, "event has confirmed bookings");
+    }
+
+    await pool.query(`
+        DELETE FROM bookings WHERE event_id=$1
+    `,[event_id]);
+
+    await pool.query(`
+        DELETE FROM events WHERE id=$1
+    `,[event_id]);
+    return null;
 };
 
 export const eventService = {
